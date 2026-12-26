@@ -364,7 +364,7 @@ static void setupA2dp() {
   a2dpSource.set_data_callback_in_frames(provideSilence);
   a2dpSource.set_ssid_callback(onSpeakerDiscovered);
   a2dpSource.set_on_connection_state_changed(onA2dpConnection);
-  a2dpSource.set_avrc_passthru_command_callback(onAvrcPassthru);
+  a2dpSource.set_avrc_passthru_command_callback(onAvrcpPassthru);
   a2dpSource.set_volume(toAvrcpVolume(calibratedVolume));
 
   a2dpSource.start();   // balayage Bluetooth Classic (filtre RSSI 20 m)
