@@ -7,7 +7,6 @@ import androidx.test.espresso.action.ViewActions.click
 import androidx.test.espresso.action.ViewActions.replaceText
 import androidx.test.espresso.assertion.ViewAssertions.matches
 import androidx.test.espresso.matcher.ViewMatchers.isChecked
-import androidx.test.espresso.matcher.ViewMatchers.isNotChecked
 import androidx.test.espresso.matcher.ViewMatchers.withId
 import androidx.test.espresso.matcher.ViewMatchers.withText
 import androidx.test.ext.junit.rules.ActivityScenarioRule
@@ -22,7 +21,7 @@ import org.junit.runner.RunWith
  * Tests d'interface de [MainActivity] (sans boîtier BLE réel).
  *
  * Ils vérifient l'état initial conforme au cahier des charges (volume 10/50,
- * verrouillage actif, relais coupé) et les garde-fous : PIN invalide, boîtier
+ * verrouillage actif) et les garde-fous : PIN invalide, boîtier
  * non connecté, commandes refusées sans authentification.
  */
 @RunWith(AndroidJUnit4::class)
@@ -44,7 +43,6 @@ class MainActivityUiTest {
         onView(withId(R.id.tvStatus)).check(matches(withText("Statut : Déconnecté")))
         onView(withId(R.id.tvVolumeLabel)).check(matches(withText("Calibrage Volume : 10 / 50")))
         onView(withId(R.id.switchLock)).check(matches(isChecked()))
-        onView(withId(R.id.switchPower)).check(matches(isNotChecked()))
     }
 
     @Test

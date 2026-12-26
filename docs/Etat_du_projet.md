@@ -1,43 +1,46 @@
 # État du projet BT-Guardian
 
-Document de suivi : ce qui est fait, ce qui est bloqué, et les décisions attendues.
-Le cahier des charges (`Cahier_des_Charges_Technique.md`) reste la référence technique d'origine.
+Document de suivi : ce qui est fait, ce qui n'est pas vérifié, et les décisions.
+Le cahier des charges (`Cahier_des_Charges_Technique.md`) reste la référence technique ; ses décisions du 2026-12-26 y sont notées en tête de document.
 
-## 1. Ce qui est fait (sur `main`)
+## 1. Décisions
+
+| # | Sujet | Décision |
+|---|---|---|
+| D1 | Usage | **Contrôle centralisé d'une enceinte fixe** par un seul administrateur. Les téléphones tiers ne se connectent pas. |
+| D2 | Source audio | **Ouvert** : la musique vient-elle du téléphone directement, ou passe-t-elle par le boîtier ? |
+| D3 | Relais | **Retiré** : le boîtier ne coupe plus le courant. |
+| D4 | Enceinte cible | **Inconnue** pour l'instant : marque et modèle à préciser plus tard. |
+
+## 2. Ce qui est fait (sur `main`)
 
 | Élément | État | Vérification |
 |---|---|---|
-| Application Android (APK) : écran, PIN, volume, verrouillage, alimentation | Codée | Tests UI instrumentés (6) sur émulateur API 34 : **verts** |
-| Logique de protocole BLE (trames, statut) | Codée | Tests unitaires JUnit : **verts** |
-| Firmware ESP32 `bt_guardian.ino` (A2DP source, AVRCP, NVS, relais GPIO 26) | Codé | Compilation CI : **verte**. Pas testé sur matériel |
+| Application Android (APK) : écran, PIN, volume, verrouillage | Codée | Tests UI instrumentés sur émulateur API 34 : verts (avant retrait du relais) |
+| Logique de protocole BLE | Codée | Tests unitaires JUnit : verts (avant retrait du relais) |
+| Firmware ESP32 `bt_guardian.ino` (A2DP source, AVRCP, NVS) | Codé | Compilation CI verte (avant retrait du relais) |
 | Compilation automatique APK et firmware | En place | Workflows `build-apk.yml`, `build-firmware.yml`, `android-ui-tests.yml` |
 | Licence Apache-2.0 | Ajoutée | — |
 
-## 2. Ce qui n'est PAS vérifié
+Le retrait du relais (D3) est fait dans le code et la documentation. Les vérifications automatiques sont relancées par la PR qui l'introduit.
 
-- **Aucun essai sur matériel réel** : ni ESP32, ni relais, ni enceinte.
-- Appairage, volume AVRCP et coupure du relais : jamais testés en conditions réelles.
-- Portée de 20 m et seuil RSSI `-80 dBm` : estimation du cahier des charges, non mesurée.
+## 3. Ce qui n'est PAS vérifié
+
+- **Aucun essai sur matériel réel** : ni ESP32, ni enceinte.
+- Appairage, volume AVRCP, réapplication du volume : jamais testés en conditions réelles.
+- Portée de 20 m et seuil RSSI `-80 dBm` : estimation, non mesurée.
 - Sécurité : le PIN par défaut `123456` est faible. Le chiffrement de la liaison BLE n'est pas vérifié.
 
-## 3. Limites connues de la conception actuelle
+## 4. Limites connues
 
-1. **Les téléphones des enfants ne peuvent pas se connecter à l'enceinte** : le boîtier garde la liaison en exclusivité (point 4 du cahier des charges). C'est incompatible avec un usage familial normal.
-2. **Le boîtier n'envoie que du silence** : il ne diffuse aucune musique. La source audio n'est pas définie dans le cahier des charges.
-3. **Le relais coupe le courant**, ce qui a été refusé comme solution de contrôle du son.
-4. **Un boîtier ne peut pas bloquer le toucher** des boutons de l'enceinte.
+1. **Les téléphones des enfants ne peuvent pas se connecter** : le boîtier garde la liaison en exclusivité. C'est cohérent avec D1 (usage centralisé), mais pas avec un usage familial.
+2. **Le boîtier n'envoie que du silence** : il ne diffuse aucune musique. La source audio reste à définir (D2).
+3. **Un boîtier ne peut pas empêcher le toucher** des boutons de l'enceinte. La protection physique (emplacement, fixation, enceinte à application) reste à traiter hors électronique.
 
-## 4. Plan de test
+## 5. Plan de test
 
-Le protocole de test de faisabilité (ESP32 récepteur + émetteur, plafond de volume) est décrit dans `plan_de_test_audio.md`. Il se fait avec un ESP32, un petit module audio et une enceinte quelconque, avant tout achat important.
+Le protocole de faisabilité (recevoir et émettre en même temps, plafonner le volume) est dans `plan_de_test_audio.md`. Il ne dépend pas de la marque de l'enceinte, mais D2 doit être tranché avant de le lancer.
 
-## 5. Décisions attendues
+## 6. Documents à ne pas utiliser
 
-Ces choix ne sont pas faits. Le projet ne peut pas avancer davantage sans eux.
-
-- **D1 — Usage** : le boîtier sert-il (a) à un usage familial avec les téléphones des enfants, (b) à un contrôle centralisé d'une enceinte fixe, ou (c) le projet est-il mis en pause ?
-- **D2 — Source audio** : la musique vient-elle du téléphone directement vers l'enceinte (pas de boîtier audio), ou doit-elle passer par le boîtier ?
-- **D3 — Relais** : conservé (coupure du courant) ou retiré ?
-- **D4 — Enceinte cible** : marque et modèle exacts, pour vérifier une éventuelle limite de volume dans son appli ou une entrée jack.
-
-Tant que D1 et D2 ne sont pas tranchés, aucune modification du firmware audio n'est justifiée.
+- `schema_cablage.svg` : **obsolète** (il représente le relais retiré par D3).

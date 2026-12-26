@@ -26,7 +26,6 @@ import com.diy.btguardian.ble.GuardianProtocol
  *  - authentification par code PIN à 6 chiffres,
  *  - calibrage du volume (0/50 à 50/50, défaut 10/50),
  *  - verrouillage anti-sabotage du volume,
- *  - commande du relais d'alimentation de l'enceinte,
  *  - relance du balayage de l'enceinte.
  */
 class MainActivity : AppCompatActivity(), GuardianListener {
@@ -38,7 +37,6 @@ class MainActivity : AppCompatActivity(), GuardianListener {
     private lateinit var tvVolumeLabel: TextView
     private lateinit var seekVolume: SeekBar
     private lateinit var switchLock: Switch
-    private lateinit var switchPower: Switch
     private lateinit var btnScanSpeaker: Button
 
     private lateinit var ble: GuardianBleManager
@@ -86,7 +84,6 @@ class MainActivity : AppCompatActivity(), GuardianListener {
         tvVolumeLabel = findViewById(R.id.tvVolumeLabel)
         seekVolume = findViewById(R.id.seekVolume)
         switchLock = findViewById(R.id.switchLock)
-        switchPower = findViewById(R.id.switchPower)
         btnScanSpeaker = findViewById(R.id.btnScanSpeaker)
     }
 
@@ -125,10 +122,6 @@ class MainActivity : AppCompatActivity(), GuardianListener {
 
         switchLock.setOnCheckedChangeListener { _, isChecked ->
             if (!suppressSwitchEvents) ble.setLock(isChecked)
-        }
-
-        switchPower.setOnCheckedChangeListener { _, isChecked ->
-            if (!suppressSwitchEvents) ble.setPower(isChecked)
         }
 
         btnScanSpeaker.setOnClickListener {
@@ -187,7 +180,6 @@ class MainActivity : AppCompatActivity(), GuardianListener {
             append(if (status.authenticated) "Authentifié" else "Non authentifié")
             status.volume?.let { append(" · Volume ").append(it).append("/50") }
             status.lock?.let { append(" · Verrouillage ").append(if (it) "ON" else "OFF") }
-            status.power?.let { append(" · Alimentation ").append(if (it) "ON" else "OFF") }
             status.rssi?.let { append(" · RSSI ").append(it).append(" dBm") }
             status.speaker?.let { append(" · Enceinte ").append(it) }
         }
@@ -202,7 +194,6 @@ class MainActivity : AppCompatActivity(), GuardianListener {
             }
         }
         status.lock?.let { if (switchLock.isChecked != it) switchLock.isChecked = it }
-        status.power?.let { if (switchPower.isChecked != it) switchPower.isChecked = it }
         suppressSwitchEvents = false
     }
 

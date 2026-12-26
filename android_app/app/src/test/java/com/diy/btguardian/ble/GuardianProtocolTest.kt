@@ -24,8 +24,6 @@ class GuardianProtocolTest {
     fun `les commandes booleennes encodent 0 ou 1`() {
         assertArrayEquals(byteArrayOf(0x02, 0x01), GuardianProtocol.lockCommand(true))
         assertArrayEquals(byteArrayOf(0x02, 0x00), GuardianProtocol.lockCommand(false))
-        assertArrayEquals(byteArrayOf(0x03, 0x01), GuardianProtocol.powerCommand(true))
-        assertArrayEquals(byteArrayOf(0x03, 0x00), GuardianProtocol.powerCommand(false))
     }
 
     @Test
@@ -45,12 +43,11 @@ class GuardianProtocolTest {
     @Test
     fun `le statut complet est décodé`() {
         val status = GuardianProtocol.parseStatus(
-            "AUTH:1;VOL:10;LOCK:1;PWR:0;RSSI:-75;SPK:EnceinteSalon"
+            "AUTH:1;VOL:10;LOCK:1;RSSI:-75;SPK:EnceinteSalon"
         )
         assertTrue(status.authenticated)
         assertEquals(10, status.volume)
         assertEquals(true, status.lock)
-        assertEquals(false, status.power)
         assertEquals(-75, status.rssi)
         assertEquals("EnceinteSalon", status.speaker)
     }
@@ -61,7 +58,6 @@ class GuardianProtocolTest {
         assertFalse(status.authenticated)
         assertNull(status.volume)
         assertNull(status.lock)
-        assertNull(status.power)
         assertNull(status.rssi)
         assertNull(status.speaker)
     }

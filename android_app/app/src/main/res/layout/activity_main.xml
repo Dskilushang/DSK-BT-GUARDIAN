@@ -76,15 +76,6 @@
             android:textSize="16sp"
             android:layout_marginBottom="16dp"/>
 
-        <Switch
-            android:id="@+id/switchPower"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Alimentation Enceinte (Relais)"
-            android:checked="false"
-            android:textSize="16sp"
-            android:layout_marginBottom="20dp"/>
-
         <Button
             android:id="@+id/btnScanSpeaker"
             android:layout_width="match_parent"

@@ -6,9 +6,8 @@ Sketch Arduino du boîtier (`bt_guardian.ino`), à flasher sur un **ESP32-WROOM-
 
 | Élément | Broche / câblage |
 | --- | --- |
-| Relais 5V optocouplé (1 canal) | `IN` ← **GPIO 26** |
-| Alimentation relais | `VCC` ← `5V / VIN`, `GND` ← `GND` |
-| Enceinte | alimentation coupée par les bornes **COM** et **NO** du relais |
+| Aucun relais | décision D3 : pas de coupure du courant |
+| Enceinte | liaison Bluetooth A2DP/AVRCP uniquement |
 
 ## Dépendances
 
@@ -26,7 +25,6 @@ Sketch Arduino du boîtier (`bt_guardian.ino`), à flasher sur un **ESP32-WROOM-
 | `RSSI_THRESHOLD_DBm` | `-80` | Seuil de détection (~20 m) |
 | `VOLUME_DEFAULT` | `10` | Calibrage initial (10/50, soit 20 %) |
 | `ENFORCE_INTERVAL_MS` | `2000` | Période de réapplication anti-sabotage |
-| `RELAY_ACTIVE_LEVEL` | `LOW` | Logique du module relais |
 
 ## Flasher
 
@@ -42,7 +40,6 @@ Sketch Arduino du boîtier (`bt_guardian.ino`), à flasher sur un **ESP32-WROOM-
 - Un flux audio de silence est maintenu pour conserver la liaison (anti-détournement).
 - Le volume calibré est poussé en AVRCP absolu (0–127) puis réappliqué toutes les 2 s
   et dès qu'une touche volume de l'enceinte est détectée (AVRCP passthrough).
-- Le relais d'alimentation n'est commandé que après authentification par code PIN.
 
 ## Limites connues
 

@@ -2,8 +2,7 @@
  * BT-Guardian — Firmware ESP32 (boîtier anti-sabotage d'enceinte Bluetooth)
  * ---------------------------------------------------------------------------
  * Carte        : ESP32-WROOM-32 (Bluetooth Classic A2DP/AVRCP + BLE 4.2)
- * Relais       : GPIO 26 -> IN (relais 5V optocouplé, 1 canal)
- * Câblage      : VIN/5V -> VCC, GND -> GND, enceinte -> COM + NO
+ * Câblage      : aucun relais (décision D3 : pas de coupure du courant)
  *
  * Bibliothèques requises (Arduino Library Manager / PlatformIO) :
  *   - ESP32-A2DP  (Phil Schatzmann) : A2DP source + AVRCP
@@ -13,7 +12,7 @@
  *   1. Scan Bluetooth Classic filtré RSSI >= -80 dBm (environ 20 m).
  *   2. Liaison A2DP/AVRCP exclusive avec l'enceinte (flux de silence maintenu).
  *   3. Verrouillage du volume : réapplication périodique du calibrage (0..50).
- *   4. Serveur GATT BLE : PIN administrateur, volume, verrou, relais, statut.
+ *   4. Serveur GATT BLE : PIN administrateur, volume, verrou, statut.
  *
  * Auteur : projet DSK-BT-GUARDIAN
  */
@@ -35,11 +34,6 @@
 // ===========================================================================
 // 1. Configuration
 // ===========================================================================
-
-// --- Relais d'alimentation de l'enceinte (GPIO 26)
-#define RELAY_PIN           26
-// Module relais optocouplé courant : actif à l'état BAS.
-#define RELAY_ACTIVE_LEVEL  LOW
 
 // --- Sécurité
 #define PIN_CODE            "123456"   // modifiable : code PIN administrateur
@@ -65,7 +59,7 @@
 // --- Opcode des commandes (1er octet écrit sur COMMAND_CHAR_UUID)
 #define CMD_SET_VOLUME      0x01
 #define CMD_SET_LOCK        0x02
-#define CMD_SET_POWER       0x03
+// 0x03 réservé (relais retiré, décision D3)
 #define CMD_GET_STATUS      0x04
 #define CMD_RESCAN_SPEAKER  0x05
 
@@ -84,7 +78,6 @@ static bool authenticated   = false;
 
 static uint8_t calibratedVolume = VOLUME_DEFAULT;
 static bool    lockEnabled      = true;
-static bool    powerOn          = false;
 
 static char    speakerName[SPEAKER_NAME_MAX] = {0};
 static int     speakerRssi = 0;
@@ -102,19 +95,16 @@ static void loadState() {
   preferences.begin("btguardian", false);
   calibratedVolume = (uint8_t)preferences.getUInt("volume", VOLUME_DEFAULT);
   lockEnabled      = preferences.getBool("lock", true);
-  powerOn          = preferences.getBool("power", false);
   preferences.end();
-  Serial.printf("[NVS] État restauré : volume=%d verrou=%s alimentation=%s\n",
+  Serial.printf("[NVS] État restauré : volume=%d verrou=%s\n",
                 (int)calibratedVolume,
-                lockEnabled ? "ON" : "OFF",
-                powerOn ? "ON" : "OFF");
+                lockEnabled ? "ON" : "OFF");
 }
 
 static void saveState() {
   preferences.begin("btguardian", false);
   preferences.putUInt("volume", calibratedVolume);
   preferences.putBool("lock", lockEnabled);
-  preferences.putBool("power", powerOn);
   preferences.end();
 }
 
@@ -223,14 +213,6 @@ static void rescanSpeaker() {
   a2dpSource.set_auto_reconnect(true, 5);
 }
 
-/** Relais d'alimentation (ALLUMER / ÉTEINDRE). */
-static void setPower(bool on) {
-  powerOn = on;
-  digitalWrite(RELAY_PIN, on ? RELAY_ACTIVE_LEVEL
-                             : (RELAY_ACTIVE_LEVEL == LOW ? HIGH : LOW));
-  Serial.printf("[RELAIS] Alimentation enceinte : %s\n", on ? "ON" : "OFF");
-}
-
 // ===========================================================================
 // 4. Statut et notifications BLE
 // ===========================================================================
@@ -242,8 +224,6 @@ static String buildStatus() {
   s += String(calibratedVolume);
   s += ";LOCK:";
   s += lockEnabled ? "1" : "0";
-  s += ";PWR:";
-  s += powerOn ? "1" : "0";
   s += ";RSSI:";
   s += String(speakerRssi);
   s += ";SPK:";
@@ -331,11 +311,6 @@ class CommandCallbacks : public BLECharacteristicCallbacks {
         saveState();
         break;
 
-      case CMD_SET_POWER:
-        setPower(arg != 0x00);
-        saveState();
-        break;
-
       case CMD_RESCAN_SPEAKER:
         Serial.println("[BLE] Relance du balayage de l'enceinte (20 m).");
         rescanSpeaker();
@@ -408,10 +383,7 @@ void setup() {
   Serial.begin(115200);
   delay(200);
 
-  pinMode(RELAY_PIN, OUTPUT);
-
-  loadState();       // restaure le volume, le verrou et l'alimentation (NVS)
-  setPower(powerOn);
+  loadState();       // restaure le volume et le verrou (NVS)
 
   setupA2dp();       // initialise d'abord le BT en mode BTDM
   setupBle();        // puis le serveur GATT BLE

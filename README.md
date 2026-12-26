@@ -8,8 +8,7 @@ compilable automatiquement en APK via GitHub Actions.
 - **Détection** automatique des enceintes dans un rayon d'environ 20 m (`RSSI >= -80 dBm`).
 - **Verrouillage du volume** calibré par l'administrateur (défaut `10/50`, soit 20 %)
   avec correction instantanée en cas de manipulation des boutons physiques.
-- **Protection de l'alimentation** par relais piloté uniquement après authentification
-  au moyen d'un **code PIN à 6 chiffres**.
+- **Accès protégé** par un **code PIN à 6 chiffres** : aucune commande n'est acceptée sans lui.
 - **Anti-détournement** : liaison Bluetooth A2DP/AVRCP exclusive maintenue avec l'enceinte.
 
 > Spécifications complètes : [`docs/Cahier_des_Charges_Technique.md`](docs/Cahier_des_Charges_Technique.md)
@@ -30,7 +29,7 @@ DSK-BT-GUARDIAN/
 ├── docs/
 │   ├── Cahier_des_Charges_Technique.md  # cahier des charges technique
 │   ├── Architecture.md                  # architecture, protocole BLE, sécurité
-│   └── schema_cablage.svg               # schéma de câblage (relais / GPIO 26)
+│   └── schema_cablage.svg               # OBSOLÈTE : schéma avec relais (décision D3)
 ├── esp32_firmware/
 │   ├── bt_guardian.ino                  # firmware Arduino du boîtier ESP32
 │   ├── platformio.ini                   # build PlatformIO (alternative)
@@ -61,14 +60,14 @@ DSK-BT-GUARDIAN/
 
 ## 1. Firmware ESP32
 
-Carte **ESP32-WROOM-32**, relais 5 V optocouplé sur **GPIO 26** (contact NO).
+Carte **ESP32-WROOM-32**, boîtier de contrôle sans relais (décision D3 : pas de coupure du courant).
 
 - Dépendance : bibliothèque **ESP32-A2DP** (Phil Schatzmann) + cœur Arduino ESP32 ≥ 2.0.
 - Configuration en tête de `esp32_firmware/bt_guardian.ino` :
   `PIN_CODE` (défaut `123456`), `RSSI_THRESHOLD_DBm` (défaut `-80`), `VOLUME_DEFAULT`
-  (défaut `10`), `RELAY_ACTIVE_LEVEL`.
-- **Persistance NVS** : le volume calibré, l'état du verrouillage et l'alimentation de
-  l'enceinte sont sauvegardés et restaurés automatiquement au redémarrage.
+  (défaut `10`).
+- **Persistance NVS** : le volume calibré et l'état du verrouillage sont sauvegardés et
+  restaurés automatiquement au redémarrage.
 - **CI firmware** : le workflow *Build Firmware* (PlatformIO) compile le `.ino` à chaque
   push sur `main` et publie le binaire `BT-Guardian-Firmware`.
 
@@ -112,7 +111,7 @@ Le firmware est compilé par [`.github/workflows/build-firmware.yml`](.github/wo
 | Statut (read/notify) | `6E400004-B5A3-F393-E0A9-E50E24DCCA9E` |
 
 Statut notifié par le boîtier :
-`AUTH:1;VOL:10;LOCK:1;PWR:0;RSSI:-75;SPK:NomEnceinte`.
+`AUTH:1;VOL:10;LOCK:1;RSSI:-75;SPK:NomEnceinte`.
 
 Détail des opcodes et de la sécurité : [`docs/Architecture.md`](docs/Architecture.md#4-protocole-ble).
 
@@ -120,7 +119,7 @@ Détail des opcodes et de la sécurité : [`docs/Architecture.md`](docs/Architec
 
 ## Sécurité et limites
 
-- Code PIN administrateur requis pour le volume, le verrouillage et le relais.
+- Code PIN administrateur requis pour le volume et le verrouillage.
 - Seuil RSSI indicatif : ajuster entre `-82` et `-85 dBm` en intérieur (murs épais).
 - L'enceinte doit supporter A2DP sink / AVRCP target.
 - Le maintien de la liaison par flux de silence rend la connexion exclusive : aucun

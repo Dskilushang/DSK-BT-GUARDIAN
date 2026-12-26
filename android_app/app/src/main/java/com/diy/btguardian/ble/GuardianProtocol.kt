@@ -30,7 +30,7 @@ object GuardianProtocol {
     // --------------------------------------------------------------- -- Commandes
     const val CMD_SET_VOLUME: Int = 0x01
     const val CMD_SET_LOCK: Int = 0x02
-    const val CMD_SET_POWER: Int = 0x03
+    // 0x03 réservé (relais retiré, décision D3)
     const val CMD_GET_STATUS: Int = 0x04
     const val CMD_RESCAN_SPEAKER: Int = 0x05
 
@@ -48,10 +48,6 @@ object GuardianProtocol {
     fun lockCommand(enabled: Boolean): ByteArray =
         byteArrayOf(CMD_SET_LOCK.toByte(), if (enabled) 0x01.toByte() else 0x00.toByte())
 
-    /** Construit la trame de commande du relais d'alimentation. */
-    fun powerCommand(on: Boolean): ByteArray =
-        byteArrayOf(CMD_SET_POWER.toByte(), if (on) 0x01.toByte() else 0x00.toByte())
-
     /** Demande un relevé complet de l'état au firmware. */
     fun statusCommand(): ByteArray = byteArrayOf(CMD_GET_STATUS.toByte())
 
@@ -64,13 +60,12 @@ object GuardianProtocol {
     // ------------------------------------------------------------ -- Analyse
     /**
      * État décodé à partir de la chaîne émise par le firmware, par exemple :
-     * `AUTH:1;VOL:10;LOCK:1;PWR:0;RSSI:-75;SPK:EnceinteSalon`
+     * `AUTH:1;VOL:10;LOCK:1;RSSI:-75;SPK:EnceinteSalon`
      */
     data class GuardianStatus(
         val authenticated: Boolean = false,
         val volume: Int? = null,
         val lock: Boolean? = null,
-        val power: Boolean? = null,
         val rssi: Int? = null,
         val speaker: String? = null
     )
@@ -87,7 +82,6 @@ object GuardianProtocol {
             authenticated = fields["AUTH"] == "1",
             volume = fields["VOL"]?.toIntOrNull(),
             lock = fields["LOCK"]?.let { it == "1" },
-            power = fields["PWR"]?.let { it == "1" },
             rssi = fields["RSSI"]?.toIntOrNull(),
             speaker = fields["SPK"]
         )

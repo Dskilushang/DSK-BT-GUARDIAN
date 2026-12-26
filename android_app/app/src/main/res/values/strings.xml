@@ -7,6 +7,5 @@
     <string name="hint_pin">Code PIN (défaut: 123456)</string>
     <string name="action_unlock">Déverrouiller Administration</string>
     <string name="switch_lock">Verrouillage Anti-Sabotage Volume</string>
-    <string name="switch_power">Alimentation Enceinte (Relais)</string>
     <string name="action_rescan">Relancer Balayage Enceinte (20m)</string>
 </resources>
