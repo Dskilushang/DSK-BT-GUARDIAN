@@ -15,7 +15,8 @@ Sketch Arduino du boîtier (`bt_guardian.ino`), à flasher sur un **ESP32-WROOM-
 - Cœur Arduino ESP32 (≥ 2.0.x, pour A2DP + BLE simultanés).
 - Bibliothèque **ESP32-A2DP** de Phil Schatzmann (A2DP source + AVRCP).
   - Arduino IDE : *Croquis → Inclure une bibliothèque → Gérer les bibliothèques* → `ESP32-A2DP`.
-  - PlatformIO : `lib_deps = pschatzmann/ESP32-A2DP`.
+  - PlatformIO : `lib_deps = https://github.com/pschatzmann/ESP32-A2DP.git#v1.8.12` (déjà dans `platformio.ini`; la bibliothèque n'est pas dans le registre PlatformIO).
+  - Plateforme épinglée `espressif32@6.13.0` (cœur Arduino 2.0.17) : le cœur 3.x n'est pas compatible avec ce code.
 
 ## Configuration (en tête de `bt_guardian.ino`)
 

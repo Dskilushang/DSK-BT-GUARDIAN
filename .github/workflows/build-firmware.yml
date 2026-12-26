@@ -1,0 +1,76 @@
+name: Build Firmware
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'esp32_firmware/**'
+      - '.github/workflows/build-firmware.yml'
+  pull_request:
+    branches: [ main ]
+    paths:
+      - 'esp32_firmware/**'
+      - '.github/workflows/build-firmware.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  build:
+    name: Compile bt_guardian.ino (PlatformIO)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: esp32_firmware
+
+    steps:
+      - name: Checkout du dépôt
+        uses: actions/checkout@v4
+
+      - name: Configuration Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Installation de PlatformIO
+        run: pip install --upgrade pip platformio
+
+      - name: Compilation du firmware ESP32
+        id: build
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          pio run --environment esp32dev 2>&1 | tee /tmp/build.log
+
+      - name: Journal de la compilation
+        if: steps.build.outcome == 'failure' && github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          { echo "### Échec de compilation du firmware"; echo; echo '```'; tail -n 120 /tmp/build.log; echo '```'; } > /tmp/comment.md
+          gh pr comment "${{ github.event.pull_request.number }}" --body-file /tmp/comment.md || true
+
+      - name: Signaler l échec
+        if: steps.build.outcome == 'failure'
+        run: exit 1
+
+      - name: Préparation du firmware
+        # .pio est un répertoire caché : upload-artifact v4 ne le remonte pas.
+        # On copie le binaire dans un dossier visible avant publication.
+        run: |
+          mkdir -p firmware-out
+          BIN="$(find .pio -name firmware.bin | head -n 1)"
+          echo "firmware : $BIN"
+          test -n "$BIN"
+          cp "$BIN" firmware-out/firmware.bin
+          ls -la firmware-out
+
+      - name: Publication du firmware compilé
+        uses: actions/upload-artifact@v4
+        with:
+          name: BT-Guardian-Firmware
+          path: esp32_firmware/firmware-out/firmware.bin
+          if-no-files-found: error
