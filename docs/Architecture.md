@@ -52,6 +52,10 @@ Deux piles Bluetooth fonctionnant simultanément (`ESP_BT_MODE_BTDM`) :
      - `COMMAND` (write) : volume / verrou / relais / statut / rescan ;
      - `STATUS` (read + notify) : relevé d'état.
 
+3. **Persistance NVS** (`Preferences`)
+   - Le volume calibré, l'état du verrouillage et l'alimentation sont écrits en NVS à
+     chaque commande puis relus au démarrage (`loadState()` / `saveState()`).
+
 ### 3.2 Application Android (`android_app/`)
 
 ```
@@ -130,13 +134,18 @@ Notifications spéciales : `AUTH_OK`, `AUTH_KO`, `AUTH_REQUIRED`, `UNKNOWN_CMD`.
 ```
 DSK-BT-GUARDIAN/
 ├── README.md
+├── LICENSE                              # Apache-2.0
 ├── .gitignore
-├── .github/workflows/build-apk.yml      # CI : APK debug automatique
+├── .github/workflows/
+│   ├── build-apk.yml                    # tests unitaires + APK Android
+│   └── build-firmware.yml               # compilation du firmware (PlatformIO)
 ├── docs/
 │   ├── Cahier_des_Charges_Technique.md  # spécifications d'origine
-│   └── Architecture.md                  # ce document
+│   ├── Architecture.md                  # ce document
+│   └── schema_cablage.svg               # schéma de câblage
 ├── esp32_firmware/
 │   ├── bt_guardian.ino                  # firmware ESP32
+│   ├── platformio.ini                   # build PlatformIO
 │   └── README.md                        # flashing / configuration
 └── android_app/
     ├── settings.gradle.kts
@@ -147,12 +156,15 @@ DSK-BT-GUARDIAN/
     └── app/
         ├── build.gradle.kts
         ├── proguard-rules.pro
-        └── src/main/
-            ├── AndroidManifest.xml
-            ├── java/com/diy/btguardian/
-            │   ├── MainActivity.kt
-            │   └── ble/{GuardianBleManager.kt,GuardianProtocol.kt}
-            └── res/
-                ├── layout/activity_main.xml
-                └── values/{strings.xml,colors.xml}
+        └── src/
+            ├── main/
+            │   ├── AndroidManifest.xml
+            │   ├── java/com/diy/btguardian/
+            │   │   ├── MainActivity.kt
+            │   │   └── ble/{GuardianBleManager.kt,GuardianProtocol.kt}
+            │   └── res/
+            │       ├── layout/activity_main.xml
+            │       ├── values/{strings.xml,colors.xml,themes.xml}
+            │       └── mipmap-*/{ic_launcher.png,ic_launcher_round.png}
+            └── test/java/com/diy/btguardian/ble/GuardianProtocolTest.kt
 ```

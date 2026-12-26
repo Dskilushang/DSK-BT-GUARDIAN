@@ -28,6 +28,7 @@
 #include <esp_bt.h>
 #include <esp_gap_bt_api.h>
 #include <esp_avrc_api.h>
+#include <Preferences.h>
 
 #include "BluetoothA2DPSource.h"
 
@@ -90,6 +91,32 @@ static int     speakerRssi = 0;
 static bool    speakerFound = false;
 static uint32_t sabotageAttempts = 0;
 static uint32_t lastEnforceMs = 0;
+
+// ===========================================================================
+// 2.1 Persistance de l'état (NVS — survit au redémarrage)
+// ===========================================================================
+
+static Preferences preferences;
+
+static void loadState() {
+  preferences.begin("btguardian", false);
+  calibratedVolume = (uint8_t)preferences.getUInt("volume", VOLUME_DEFAULT);
+  lockEnabled      = preferences.getBool("lock", true);
+  powerOn          = preferences.getBool("power", false);
+  preferences.end();
+  Serial.printf("[NVS] État restauré : volume=%d verrou=%s alimentation=%s\n",
+                (int)calibratedVolume,
+                lockEnabled ? "ON" : "OFF",
+                powerOn ? "ON" : "OFF");
+}
+
+static void saveState() {
+  preferences.begin("btguardian", false);
+  preferences.putUInt("volume", calibratedVolume);
+  preferences.putBool("lock", lockEnabled);
+  preferences.putBool("power", powerOn);
+  preferences.end();
+}
 
 // Déclarations anticipées (utilisées par les callbacks définis plus bas).
 static String buildStatus();
@@ -294,16 +321,19 @@ class CommandCallbacks : public BLECharacteristicCallbacks {
         calibratedVolume = constrain(arg, VOLUME_MIN, VOLUME_MAX);
         Serial.printf("[BLE] Nouveau calibrage volume : %d/50\n", (int)calibratedVolume);
         enforceVolume();
+        saveState();
         break;
 
       case CMD_SET_LOCK:
         lockEnabled = (arg != 0x00);
         Serial.printf("[BLE] Verrouillage anti-sabotage : %s\n", lockEnabled ? "ON" : "OFF");
         if (lockEnabled) enforceVolume();
+        saveState();
         break;
 
       case CMD_SET_POWER:
         setPower(arg != 0x00);
+        saveState();
         break;
 
       case CMD_RESCAN_SPEAKER:
@@ -379,7 +409,9 @@ void setup() {
   delay(200);
 
   pinMode(RELAY_PIN, OUTPUT);
-  setPower(false);   // enceinte coupée au démarrage
+
+  loadState();       // restaure le volume, le verrou et l'alimentation (NVS)
+  setPower(powerOn);
 
   setupA2dp();       // initialise d'abord le BT en mode BTDM
   setupBle();        // puis le serveur GATT BLE
