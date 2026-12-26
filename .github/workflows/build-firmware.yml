@@ -15,7 +15,6 @@ on:
 
 permissions:
   contents: read
-  pull-requests: write
 
 jobs:
   build:
@@ -39,23 +38,7 @@ jobs:
         run: pip install --upgrade pip platformio
 
       - name: Compilation du firmware ESP32
-        id: build
-        continue-on-error: true
-        run: |
-          set -o pipefail
-          pio run --environment esp32dev 2>&1 | tee /tmp/build.log
-
-      - name: Journal de la compilation
-        if: steps.build.outcome == 'failure' && github.event_name == 'pull_request'
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          { echo "### Échec de compilation du firmware"; echo; echo '```'; tail -n 120 /tmp/build.log; echo '```'; } > /tmp/comment.md
-          gh pr comment "${{ github.event.pull_request.number }}" --body-file /tmp/comment.md || true
-
-      - name: Signaler l échec
-        if: steps.build.outcome == 'failure'
-        run: exit 1
+        run: pio run --environment esp32dev
 
       - name: Préparation du firmware
         # .pio est un répertoire caché : upload-artifact v4 ne le remonte pas.
