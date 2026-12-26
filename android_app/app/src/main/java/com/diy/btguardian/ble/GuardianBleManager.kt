@@ -44,7 +44,7 @@ interface GuardianListener {
 
 /**
  * Gère le balayage BLE, la connexion GATT au boîtier BT-Guardian
- * et l'envoi des commandes (volume, verrouillage, relais, PIN).
+ * et l'envoi des commandes (volume, verrouillage, PIN).
  *
  * Le boîtier est identifié par son nom ("BT-Guardian") ou par la UUID de service
  * qu'il publie dans sa publicité BLE.
@@ -285,10 +285,6 @@ class GuardianBleManager(
 
     fun setLock(enabled: Boolean): Boolean =
         if (requireAuthentication()) write(commandCharacteristic, GuardianProtocol.lockCommand(enabled))
-        else false
-
-    fun setPower(on: Boolean): Boolean =
-        if (requireAuthentication()) write(commandCharacteristic, GuardianProtocol.powerCommand(on))
         else false
 
     fun requestStatus(): Boolean =

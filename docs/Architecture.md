@@ -9,7 +9,7 @@ et décrit la façon dont le dépôt l'implémente.
 | --- | --- | --- |
 | 1 | Détecter les enceintes Bluetooth dans un rayon d'environ 20 m | Scan Bluetooth Classic filtré `RSSI >= -80 dBm` (`ssid_callback` de ESP32-A2DP) |
 | 2 | Verrouiller le volume à un niveau calibré (défaut `10/50`) | Volume AVRCP absolu 0–127 + réapplication toutes les 2 s et sur manipulation |
-| 3 | Protéger l'alimentation via relais piloté après authentification PIN | `GPIO 26` + commande BLE `CMD_SET_POWER` soumise au PIN |
+| 3 | Protéger l'alimentation via relais | **Retiré** (décision D3) : pas de coupure du courant. Opcode `0x03` réservé |
 | 4 | Empêcher le détournement Bluetooth | Liaison A2DP/AVRCP exclusive maintenue par un flux de silence |
 | 5 | Application Android Kotlin compilable en APK via GitHub Actions | `android_app/` (Kotlin, SDK 34 / minSdk 26) + `.github/workflows/build-apk.yml` |
 | 6 | Aucune commande BLE sans PIN administrateur | `PIN_CODE` vérifié côté firmware avant tout opcode de commande |
@@ -20,16 +20,12 @@ Schéma de câblage vectoriel : [`schema_cablage.svg`](schema_cablage.svg).
 
 ```
                  +-----------------------+        Bluetooth Classic
-   Enceinte ------+ COM / NO (relais)     |        (A2DP + AVRCP)
-   (alimentation) +----------+------------+
-                             |
-   5V/2A ou LiPo --+--> VCC  |  ESP32-WROOM-32
-   GND -----------+--> GND  |
-   GPIO 26 -------+--> IN   |
+   Enceinte ------+ (liaison sans fil)      |        (A2DP + AVRCP)
+                  +-----------------------+
+   5V/2A ou LiPo --+--> ESP32-WROOM-32
 ```
 
-- **Relais** : 5 V optocouplé, 1 canal, contact **NO** (Normalement Ouvert) → l'enceinte
-  est alimentée uniquement lorsque le relais est activé.
+- **Relais** : retiré (décision D3). Le schéma `schema_cablage.svg` est obsolète.
 - **Microcontrôleur** : ESP32-WROOM-32 (double cœur, BT Classic + BLE 4.2).
 
 ## 3. Architecture logicielle
@@ -49,12 +45,12 @@ Deux piles Bluetooth fonctionnant simultanément (`ESP_BT_MODE_BTDM`) :
 2. **BLE GATT Server**
    - Service `6E400001-…` avec 3 caractéristiques :
      - `PIN` (write) : authentification ;
-     - `COMMAND` (write) : volume / verrou / relais / statut / rescan ;
+     - `COMMAND` (write) : volume / verrou / statut / rescan ;
      - `STATUS` (read + notify) : relevé d'état.
 
 3. **Persistance NVS** (`Preferences`)
-   - Le volume calibré, l'état du verrouillage et l'alimentation sont écrits en NVS à
-     chaque commande puis relus au démarrage (`loadState()` / `saveState()`).
+   - Le volume calibré et l'état du verrouillage sont écrits en NVS à chaque commande
+     puis relus au démarrage (`loadState()` / `saveState()`).
 
 ### 3.2 Application Android (`android_app/`)
 
@@ -85,17 +81,17 @@ MainActivity ── utilise ──> GuardianBleManager ──> BluetoothGatt
 | --- | --- | --- | --- |
 | `0x01` | `CMD_SET_VOLUME` | 1 octet (0–50) | Modifie le calibrage et réapplique le volume |
 | `0x02` | `CMD_SET_LOCK` | `0x00` / `0x01` | Active / désactive le verrouillage anti-sabotage |
-| `0x03` | `CMD_SET_POWER` | `0x00` / `0x01` | Commande le relais d'alimentation |
+| `0x03` | — | — | Réservé (relais retiré, décision D3) |
 | `0x04` | `CMD_GET_STATUS` | — | Relevé d'état (possible sans PIN) |
 | `0x05` | `CMD_RESCAN_SPEAKER` | — | Relance le balayage de l'enceinte (20 m) |
 
-Les opcodes `0x01`, `0x02`, `0x03` et `0x05` sont refusés (`AUTH_REQUIRED`) si le PIN
+Les opcodes `0x01`, `0x02` et `0x05` sont refusés (`AUTH_REQUIRED`) si le PIN
 n'a pas été validé.
 
 ### 4.3 Format du statut (notification)
 
 ```
-AUTH:1;VOL:10;LOCK:1;PWR:0;RSSI:-75;SPK:NomEnceinte
+AUTH:1;VOL:10;LOCK:1;RSSI:-75;SPK:NomEnceinte
 ```
 
 | Champ | Signification |
@@ -103,7 +99,6 @@ AUTH:1;VOL:10;LOCK:1;PWR:0;RSSI:-75;SPK:NomEnceinte
 | `AUTH` | `1` si l'administrateur est authentifié |
 | `VOL` | Calibrage courant (0–50) |
 | `LOCK` | Verrouillage anti-sabotage (`1`/`0`) |
-| `PWR` | Relais d'alimentation (`1` = enceinte allumée) |
 | `RSSI` | Dernier niveau de signal de l'enceinte (dBm) |
 | `SPK` | Nom Bluetooth de l'enceinte |
 
@@ -124,8 +119,7 @@ Notifications spéciales : `AUTH_OK`, `AUTH_KO`, `AUTH_REQUIRED`, `UNKNOWN_CMD`.
   seuil entre `-82` et `-85 dBm`.
 - L'enceinte doit implémenter A2DP sink et AVRCP target.
 - La réapplication du volume repose sur l'AVRCP absolu ; certaines enceintes qui
-  n'acceptent pas cette commande nécessiteront un réglage de `RELAY_ACTIVE_LEVEL`
-  ou une adaptation firmware.
+  n'acceptent pas cette commande nécessiteront une adaptation firmware.
 - Les permissions Android évoluent : `BLUETOOTH_SCAN` / `BLUETOOTH_CONNECT` (API 31+)
   ou `ACCESS_FINE_LOCATION` (API 26–30).
 

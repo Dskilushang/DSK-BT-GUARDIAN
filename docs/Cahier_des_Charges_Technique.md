@@ -1,6 +1,11 @@
 # Cahier des Charges Technique (CCT)
 ## Projet : BT-Guardian — Contrôleur et Protection d'Enceinte Bluetooth Anti-Sabotage
 
+> **Décisions du 2026-12-26 (modifient les sections 2, 3 et 4 ci-dessous)**
+> - **D1 — Usage** : contrôle centralisé d'une enceinte fixe par un seul administrateur. Les téléphones tiers ne se connectent pas (liaison exclusive maintenue par le boîtier).
+> - **D3 — Relais retiré** : le boîtier ne coupe plus le courant. Le relais, le GPIO 26 et la commande d'alimentation sont supprimés. Le point 3 de l'objectif est donc **annulé**.
+> - **D2 (source audio) et D4 (marque/modèle de l'enceinte) : ouverts.**
+
 ### 1. Objectif du Système
 Concevoir un système complet composé d'un boîtier électronique autonome (ESP32) et d'une application mobile Android (compilable automatiquement en APK via GitHub Actions) permettant de :
 1. **Scanner et détecter** automatiquement les enceintes Bluetooth dans un rayon d'environ **20 mètres** (filtrage par puissance de signal RSSI >= -80 dBm).
