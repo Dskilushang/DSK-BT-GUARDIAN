@@ -13,6 +13,10 @@ on:
       - '.github/workflows/build-firmware.yml'
   workflow_dispatch:
 
+permissions:
+  contents: read
+  pull-requests: write
+
 jobs:
   build:
     name: Compile bt_guardian.ino (PlatformIO)
@@ -35,11 +39,25 @@ jobs:
         run: pip install --upgrade pip platformio
 
       - name: Compilation du firmware ESP32
-        run: pio run --environment esp32dev
+        id: build
+        continue-on-error: true
+        run: pio run --environment esp32dev 2>&1 | tee /tmp/build.log
+
+      - name: Journal de la compilation
+        if: steps.build.outcome == 'failure' && github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          { echo "### Échec de compilation du firmware"; echo; echo '```'; tail -n 120 /tmp/build.log; echo '```'; } > /tmp/comment.md
+          gh pr comment "${{ github.event.pull_request.number }}" --body-file /tmp/comment.md || true
+
+      - name: Signaler l échec
+        if: steps.build.outcome == 'failure'
+        run: exit 1
 
       - name: Publication du firmware compilé
         uses: actions/upload-artifact@v4
         with:
           name: BT-Guardian-Firmware
-          path: esp32_firmware/.pio/build/esp32dev/firmware.bin
+          path: esp32_firmware/.pio-build/esp32dev/firmware.bin
           if-no-files-found: warn
