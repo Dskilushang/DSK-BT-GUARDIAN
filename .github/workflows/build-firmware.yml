@@ -55,9 +55,20 @@ jobs:
         if: steps.build.outcome == 'failure'
         run: exit 1
 
+      - name: Préparation du firmware
+        # .pio est un répertoire caché : upload-artifact v4 ne le remonte pas.
+        # On copie le binaire dans un dossier visible avant publication.
+        run: |
+          mkdir -p firmware-out
+          BIN="$(find .pio -name firmware.bin | head -n 1)"
+          echo "firmware : $BIN"
+          test -n "$BIN"
+          cp "$BIN" firmware-out/firmware.bin
+          ls -la firmware-out
+
       - name: Publication du firmware compilé
         uses: actions/upload-artifact@v4
         with:
           name: BT-Guardian-Firmware
-          path: esp32_firmware/.pio/build/esp32dev/firmware.bin
-          if-no-files-found: warn
+          path: esp32_firmware/firmware-out/firmware.bin
+          if-no-files-found: error
