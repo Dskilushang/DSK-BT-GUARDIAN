@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:padding="20dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="BT-Guardian (Contrôle 20m)"
+            android:textSize="22sp"
+            android:textStyle="bold"
+            android:layout_marginBottom="12dp"/>
+
+        <TextView
+            android:id="@+id/tvStatus"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Statut : Déconnecté"
+            android:textSize="16sp"
+            android:padding="10dp"
+            android:background="#EEEEEE"
+            android:layout_marginBottom="16dp"/>
+
+        <Button
+            android:id="@+id/btnConnect"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Scanner et Connecter Boîtier (20m)"
+            android:layout_marginBottom="16dp"/>
+
+        <EditText
+            android:id="@+id/etPin"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Code PIN (défaut: 123456)"
+            android:inputType="numberPassword"
+            android:maxLength="6"
+            android:layout_marginBottom="8dp"/>
+
+        <Button
+            android:id="@+id/btnAuth"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Déverrouiller Administration"
+            android:layout_marginBottom="20dp"/>
+
+        <TextView
+            android:id="@+id/tvVolumeLabel"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Calibrage Volume : 10 / 50"
+            android:textSize="16sp"
+            android:textStyle="bold"/>
+
+        <SeekBar
+            android:id="@+id/seekVolume"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:max="50"
+            android:progress="10"
+            android:layout_marginTop="8dp"
+            android:layout_marginBottom="16dp"/>
+
+        <Switch
+            android:id="@+id/switchLock"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Verrouillage Anti-Sabotage Volume"
+            android:checked="true"
+            android:textSize="16sp"
+            android:layout_marginBottom="16dp"/>
+
+        <Switch
+            android:id="@+id/switchPower"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Alimentation Enceinte (Relais)"
+            android:checked="false"
+            android:textSize="16sp"
+            android:layout_marginBottom="20dp"/>
+
+        <Button
+            android:id="@+id/btnScanSpeaker"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Relancer Balayage Enceinte (20m)"/>
+
+    </LinearLayout>
+</ScrollView>
