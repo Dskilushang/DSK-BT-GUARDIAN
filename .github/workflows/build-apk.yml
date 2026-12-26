@@ -35,6 +35,9 @@ jobs:
       - name: Rendre le wrapper Gradle exécutable
         run: chmod +x gradlew
 
+      - name: Tests unitaires
+        run: ./gradlew :app:testDebugUnitTest --no-daemon --stacktrace
+
       - name: Compilation de l'APK (debug)
         run: ./gradlew :app:assembleDebug --no-daemon --stacktrace
 

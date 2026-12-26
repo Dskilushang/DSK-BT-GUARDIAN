@@ -26,9 +26,11 @@ DSK-BT-GUARDIAN/
 ├── .github/workflows/build-apk.yml      # GitHub Actions : génère app-debug.apk
 ├── docs/
 │   ├── Cahier_des_Charges_Technique.md  # cahier des charges technique
-│   └── Architecture.md                  # architecture, protocole BLE, sécurité
+│   ├── Architecture.md                  # architecture, protocole BLE, sécurité
+│   └── schema_cablage.svg               # schéma de câblage (relais / GPIO 26)
 ├── esp32_firmware/
 │   ├── bt_guardian.ino                  # firmware Arduino du boîtier ESP32
+│   ├── platformio.ini                   # build PlatformIO (alternative)
 │   └── README.md                        # câblage, dépendances, flashing
 └── android_app/
     ├── settings.gradle.kts
@@ -39,16 +41,17 @@ DSK-BT-GUARDIAN/
     └── app/
         ├── build.gradle.kts
         ├── proguard-rules.pro
-        └── src/main/
-            ├── AndroidManifest.xml
-            ├── java/com/diy/btguardian/
-            │   ├── MainActivity.kt
-            │   └── ble/
-            │       ├── GuardianBleManager.kt
-            │       └── GuardianProtocol.kt
-            └── res/
-                ├── layout/activity_main.xml
-                └── values/{strings.xml,colors.xml}
+        └── src/
+            ├── main/
+            │   ├── AndroidManifest.xml
+            │   ├── java/com/diy/btguardian/
+            │   │   ├── MainActivity.kt
+            │   │   └── ble/{GuardianBleManager.kt,GuardianProtocol.kt}
+            │   └── res/
+            │       ├── layout/activity_main.xml
+            │       ├── values/{strings.xml,colors.xml,themes.xml}
+            │       └── mipmap-*/{ic_launcher.png,ic_launcher_round.png}
+            └── test/java/com/diy/btguardian/ble/GuardianProtocolTest.kt
 ```
 
 ---
@@ -62,8 +65,9 @@ Carte **ESP32-WROOM-32**, relais 5 V optocouplé sur **GPIO 26** (contact NO).
   `PIN_CODE` (défaut `123456`), `RSSI_THRESHOLD_DBm` (défaut `-80`), `VOLUME_DEFAULT`
   (défaut `10`), `RELAY_ACTIVE_LEVEL`.
 
-Voir [`esp32_firmware/README.md`](esp32_firmware/README.md) pour le câblage détaillé
-et la procédure de flash.
+Schéma de câblage : [`docs/schema_cablage.svg`](docs/schema_cablage.svg).
+Voir [`esp32_firmware/README.md`](esp32_firmware/README.md) pour le câblage détaillé,
+les dépendances et la procédure de flash (Arduino IDE ou PlatformIO).
 
 ## 2. Application Android
 
@@ -71,7 +75,8 @@ Kotlin · `compileSdk 34` · `minSdk 26` · JDK 17.
 
 ```bash
 cd android_app
-./gradlew :app:assembleDebug
+./gradlew :app:testDebugUnitTest   # tests du protocole BLE
+./gradlew :app:assembleDebug       # APK
 # APK : android_app/app/build/outputs/apk/debug/app-debug.apk
 ```
 

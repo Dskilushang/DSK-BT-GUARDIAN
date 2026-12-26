@@ -16,6 +16,8 @@ et décrit la façon dont le dépôt l'implémente.
 
 ## 2. Architecture matérielle
 
+Schéma de câblage vectoriel : [`schema_cablage.svg`](schema_cablage.svg).
+
 ```
                  +-----------------------+        Bluetooth Classic
    Enceinte ------+ COM / NO (relais)     |        (A2DP + AVRCP)

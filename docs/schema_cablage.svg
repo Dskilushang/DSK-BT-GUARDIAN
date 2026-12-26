@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 660" width="980" height="660" font-family="Verdana, Geneva, sans-serif">
+  <rect x="0" y="0" width="980" height="660" fill="#f7f9f8"/>
+
+  <text x="490" y="42" text-anchor="middle" font-size="22" font-weight="bold" fill="#0B6E4F">Schéma de câblage — BT-Guardian</text>
+  <text x="490" y="66" text-anchor="middle" font-size="13" fill="#555">Relais 5 V optocouplé piloté par GPIO 26 · détection 20 m (RSSI ≥ -80 dBm)</text>
+
+  <!-- ======================= Boîtiers ======================= -->
+  <rect x="40" y="120" width="220" height="200" rx="12" fill="#ffffff" stroke="#0B6E4F" stroke-width="2"/>
+  <text x="150" y="150" text-anchor="middle" font-size="14" font-weight="bold" fill="#222">ESP32-WROOM-32</text>
+
+  <rect x="400" y="120" width="240" height="260" rx="12" fill="#ffffff" stroke="#0B6E4F" stroke-width="2"/>
+  <text x="520" y="150" text-anchor="middle" font-size="14" font-weight="bold" fill="#222">Relais 5 V optocouplé</text>
+  <text x="520" y="170" text-anchor="middle" font-size="11" fill="#666">1 canal · contact NO</text>
+
+  <rect x="760" y="120" width="180" height="200" rx="12" fill="#ffffff" stroke="#0B6E4F" stroke-width="2"/>
+  <text x="850" y="150" text-anchor="middle" font-size="14" font-weight="bold" fill="#222">Enceinte</text>
+  <text x="850" y="170" text-anchor="middle" font-size="11" fill="#666">Bluetooth A2DP</text>
+
+  <rect x="40" y="440" width="220" height="90" rx="12" fill="#ffffff" stroke="#1CC88A" stroke-width="2"/>
+  <text x="150" y="474" text-anchor="middle" font-size="14" font-weight="bold" fill="#222">Bloc 5 V / 2 A</text>
+  <text x="150" y="496" text-anchor="middle" font-size="11" fill="#666">ou LiPo 3.7 V + boost 5 V</text>
+
+  <rect x="760" y="440" width="180" height="90" rx="12" fill="#ffffff" stroke="#1CC88A" stroke-width="2"/>
+  <text x="850" y="474" text-anchor="middle" font-size="14" font-weight="bold" fill="#222">Secteur 230 V</text>
+  <text x="850" y="496" text-anchor="middle" font-size="11" fill="#666">câble d'alimentation</text>
+
+  <!-- ======================= Labels broches ======================= -->
+  <text x="58" y="186" font-size="12" fill="#222">GPIO 26</text>
+  <text x="58" y="246" font-size="12" fill="#222">5 V (VIN)</text>
+  <text x="58" y="306" font-size="12" fill="#222">GND</text>
+
+  <text x="418" y="186" font-size="12" fill="#222">IN</text>
+  <text x="418" y="246" font-size="12" fill="#222">VCC</text>
+  <text x="418" y="306" font-size="12" fill="#222">GND</text>
+  <text x="470" y="404" text-anchor="middle" font-size="12" fill="#222">COM</text>
+  <text x="590" y="404" text-anchor="middle" font-size="12" fill="#222">NO</text>
+
+  <text x="150" y="432" text-anchor="middle" font-size="12" fill="#222">+ 5 V</text>
+  <text x="820" y="432" text-anchor="middle" font-size="12" fill="#222">L</text>
+  <text x="900" y="432" text-anchor="middle" font-size="12" fill="#222">N</text>
+  <text x="860" y="346" text-anchor="middle" font-size="12" fill="#222">L</text>
+  <text x="900" y="346" text-anchor="middle" font-size="12" fill="#222">N</text>
+
+  <!-- ======================= Fils de commande ======================= -->
+  <line x1="260" y1="180" x2="400" y2="180" stroke="#444444" stroke-width="2"/>
+  <line x1="260" y1="240" x2="400" y2="240" stroke="#444444" stroke-width="2"/>
+  <line x1="260" y1="300" x2="400" y2="300" stroke="#444444" stroke-width="2"/>
+
+  <!-- 5 V bloc -> ESP32 VIN -->
+  <polyline points="150,440 150,320" fill="none" stroke="#444444" stroke-width="2"/>
+
+  <!-- Secteur L -> COM, NO -> Enceinte L, Secteur N -> Enceinte N -->
+  <polyline points="820,440 820,425 470,425 470,380" fill="none" stroke="#444444" stroke-width="2"/>
+  <polyline points="590,380 590,405 860,405 860,320" fill="none" stroke="#444444" stroke-width="2"/>
+  <polyline points="900,440 900,320" fill="none" stroke="#444444" stroke-width="2"/>
+
+  <!-- ======================= Étiquettes des fils ======================= -->
+  <text x="330" y="172" text-anchor="middle" font-size="11" fill="#555">GPIO 26</text>
+  <text x="330" y="232" text-anchor="middle" font-size="11" fill="#555">5 V</text>
+  <text x="330" y="292" text-anchor="middle" font-size="11" fill="#555">GND</text>
+  <text x="158" y="384" font-size="11" fill="#555">5 V</text>
+  <text x="640" y="418" text-anchor="middle" font-size="11" fill="#555">Phase</text>
+  <text x="720" y="398" text-anchor="middle" font-size="11" fill="#555">Phase commutée</text>
+  <text x="908" y="384" font-size="11" fill="#555">Neutre</text>
+
+  <!-- ======================= Points de connexion ======================= -->
+  <g fill="#0B6E4F">
+    <circle cx="260" cy="180" r="4"/>
+    <circle cx="260" cy="240" r="4"/>
+    <circle cx="260" cy="300" r="4"/>
+    <circle cx="400" cy="180" r="4"/>
+    <circle cx="400" cy="240" r="4"/>
+    <circle cx="400" cy="300" r="4"/>
+    <circle cx="470" cy="380" r="4"/>
+    <circle cx="590" cy="380" r="4"/>
+    <circle cx="150" cy="440" r="4"/>
+    <circle cx="820" cy="440" r="4"/>
+    <circle cx="900" cy="440" r="4"/>
+    <circle cx="860" cy="320" r="4"/>
+    <circle cx="900" cy="320" r="4"/>
+  </g>
+
+  <!-- ======================= Légende ======================= -->
+  <rect x="40" y="550" width="900" height="80" rx="10" fill="#eef7f3" stroke="#1CC88A" stroke-width="1.5"/>
+  <text x="58" y="578" font-size="12" fill="#222">• Le relais est piloté par GPIO 26 (actif à l'état bas, modifiable via RELAY_ACTIVE_LEVEL).</text>
+  <text x="58" y="600" font-size="12" fill="#222">• Le contact NO est ouvert au repos : l'enceinte reste coupée tant que le relais n'est pas activé.</text>
+  <text x="58" y="622" font-size="12" fill="#222">• Code PIN administrateur par défaut : 123456 (modifiable dans bt_guardian.ino).</text>
+</svg>
