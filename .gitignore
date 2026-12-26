@@ -1,0 +1,23 @@
+# ---------------------------------------------------------------------------
+# Android / Gradle
+# ---------------------------------------------------------------------------
+android_app/.gradle/
+android_app/build/
+android_app/app/build/
+android_app/local.properties
+android_app/captures/
+*.iml
+.idea/
+.DS_Store
+
+# Artefacts de compilation
+*.apk
+*.aab
+*.keystore
+
+# ---------------------------------------------------------------------------
+# Arduino / PlatformIO (firmware ESP32)
+# ---------------------------------------------------------------------------
+esp32_firmware/.pio/
+esp32_firmware/pioenvs/
+esp32_firmware/.vscode/

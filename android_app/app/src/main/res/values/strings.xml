@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">BT-Guardian</string>
+    <string name="title_main">BT-Guardian (Contrôle 20m)</string>
+    <string name="status_disconnected">Statut : Déconnecté</string>
+    <string name="action_scan">Scanner et Connecter Boîtier (20m)</string>
+    <string name="hint_pin">Code PIN (défaut: 123456)</string>
+    <string name="action_unlock">Déverrouiller Administration</string>
+    <string name="switch_lock">Verrouillage Anti-Sabotage Volume</string>
+    <string name="switch_power">Alimentation Enceinte (Relais)</string>
+    <string name="action_rescan">Relancer Balayage Enceinte (20m)</string>
+</resources>
